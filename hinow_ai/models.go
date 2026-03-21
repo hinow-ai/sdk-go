@@ -1,4 +1,4 @@
-package hinow
+package hinow_ai
 
 import (
 	"context"

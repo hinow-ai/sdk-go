@@ -7,7 +7,7 @@
 //	    Model: "google/gemma-3-27b-it",
 //	    Messages: []hinow.Message{{Role: "user", Content: "Hello!"}},
 //	})
-package hinow
+package hinow_ai
 
 import (
 	"bytes"

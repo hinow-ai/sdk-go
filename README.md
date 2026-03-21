@@ -40,13 +40,13 @@ package main
 import (
     "context"
     "fmt"
-    "github.com/hinow-ai/sdk-go/hinow"
+    "github.com/hinow-ai/sdk-go/hinow_ai"
 )
 
 func main() {
-    client := hinow.NewClient("hi_xxx")
+    client := hinow_ai.NewClient("hi_xxx")
 
-    response, err := client.Chat.Create(context.Background(), &hinow.ChatCompletionRequest{
+    response, err := client.Chat.Create(context.Background(), &hinow_ai.ChatCompletionRequest{
         Model: "deepseek-ai/deepseek-v3.2",
         Messages: []hinow.Message{
             {Role: "user", Content: "Hello!"},
@@ -82,7 +82,7 @@ func main() {
 temp := 0.7
 maxTokens := 1024
 
-response, err := client.Chat.Create(ctx, &hinow.ChatCompletionRequest{
+response, err := client.Chat.Create(ctx, &hinow_ai.ChatCompletionRequest{
     Model: "deepseek-ai/deepseek-v3.2",
     Messages: []hinow.Message{
         {Role: "system", Content: "You are a helpful assistant."},
@@ -98,7 +98,7 @@ fmt.Println(response.Choices[0].Message.Content)
 ### Streaming
 
 ```go
-chunks, errs := client.Chat.CreateStream(ctx, &hinow.ChatCompletionRequest{
+chunks, errs := client.Chat.CreateStream(ctx, &hinow_ai.ChatCompletionRequest{
     Model: "deepseek-ai/deepseek-v3.2",
     Messages: []hinow.Message{
         {Role: "user", Content: "Tell me a story"},
@@ -119,14 +119,14 @@ if err := <-errs; err != nil {
 ### Vision (Image Analysis)
 
 ```go
-response, err := client.Chat.Create(ctx, &hinow.ChatCompletionRequest{
+response, err := client.Chat.Create(ctx, &hinow_ai.ChatCompletionRequest{
     Model: "google/gemma-3-27b-it",
     Messages: []hinow.Message{
         {
             Role: "user",
             Content: []hinow.ContentPart{
                 {Type: "text", Text: "What's in this image?"},
-                {Type: "image_url", ImageURL: &hinow.ImageURL{URL: "https://example.com/image.jpg"}},
+                {Type: "image_url", ImageURL: &hinow_ai.ImageURL{URL: "https://example.com/image.jpg"}},
             },
         },
     },
@@ -160,7 +160,7 @@ tools := []hinow.Tool{
 }
 
 // 2. Send request with tools
-response, err := client.Chat.Create(ctx, &hinow.ChatCompletionRequest{
+response, err := client.Chat.Create(ctx, &hinow_ai.ChatCompletionRequest{
     Model: "deepseek-ai/deepseek-v3.2",
     Messages: []hinow.Message{
         {Role: "user", Content: "What is the weather in Paris?"},
@@ -185,7 +185,7 @@ if len(response.Choices[0].Message.ToolCalls) > 0 {
 ### Text to Image
 
 ```go
-response, err := client.Images.Generate(ctx, &hinow.ImageRequest{
+response, err := client.Images.Generate(ctx, &hinow_ai.ImageRequest{
     Model:       "black-forest-labs/flux-1-schnell",
     Prompt:      "A beautiful sunset over mountains",
     AspectRatio: "16:9",
@@ -198,7 +198,7 @@ fmt.Println(response.Data[0].URL)
 ### Image to Image
 
 ```go
-response, err := client.Images.Edit(ctx, &hinow.ImageEditRequest{
+response, err := client.Images.Edit(ctx, &hinow_ai.ImageEditRequest{
     Model:       "stability-ai/sd3-turbo",
     Prompt:      "Transform into cyberpunk style",
     Images:      []string{"https://example.com/photo.jpg"},
@@ -215,7 +215,7 @@ fmt.Println(response.Data[0].URL)
 ### Text-to-Speech
 
 ```go
-response, err := client.Audio.CreateSpeech(ctx, &hinow.SpeechRequest{
+response, err := client.Audio.CreateSpeech(ctx, &hinow_ai.SpeechRequest{
     Model:       "inworld/tts-1.5-max",
     Input:       "Hello, welcome to HINOW AI!",
     VoiceID:     "Ashley",
@@ -230,7 +230,7 @@ fmt.Println(response.AudioURL)
 ### Speech-to-Text
 
 ```go
-response, err := client.Audio.CreateTranscription(ctx, &hinow.TranscriptionRequest{
+response, err := client.Audio.CreateTranscription(ctx, &hinow_ai.TranscriptionRequest{
     Model:    "openai/whisper-large-v3",
     AudioURL: "https://example.com/audio.mp3",
     Language: "en",
@@ -244,7 +244,7 @@ fmt.Println(response.Text)
 ## Video Generation
 
 ```go
-response, err := client.Video.Generate(ctx, &hinow.VideoRequest{
+response, err := client.Video.Generate(ctx, &hinow_ai.VideoRequest{
     Model:       "runway/gen-3-alpha",
     Prompt:      "A rocket launching into space",
     AspectRatio: "16:9",
@@ -258,7 +258,7 @@ fmt.Println(response.Data[0].URL)
 ## Embeddings
 
 ```go
-response, err := client.Embeddings.Create(ctx, &hinow.EmbeddingsRequest{
+response, err := client.Embeddings.Create(ctx, &hinow_ai.EmbeddingsRequest{
     Model: "BAAI/bge-base-en-v1.5",
     Input: []string{"Hello world", "Goodbye world"},
 })
@@ -283,7 +283,7 @@ for _, model := range models.Data {
 ### Filter by Category
 
 ```go
-imageModels, err := client.Models.List(ctx, &hinow.ListOptions{
+imageModels, err := client.Models.List(ctx, &hinow_ai.ListOptions{
     Category: "text_to_image",
 })
 ```
@@ -304,7 +304,7 @@ fmt.Printf("Balance: $%.2f\n", balance.Balance)
 ## Configuration
 
 ```go
-client := hinow.NewClient("hi_xxx",
+client := hinow_ai.NewClient("hi_xxx",
     hinow.WithBaseURL("https://api.hinow.ai"),
     hinow.WithTimeout(120 * time.Second),
     hinow.WithHTTPClient(&http.Client{
@@ -323,7 +323,7 @@ export HINOW_API_KEY=hi_xxx
 
 ```go
 // API key will be read from environment
-client := hinow.NewClient("")
+client := hinow_ai.NewClient("")
 ```
 
 ---
