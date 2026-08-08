@@ -13,14 +13,14 @@ type AudioService struct {
 
 // SpeechRequest represents a text-to-speech request
 type SpeechRequest struct {
-	Model        string `json:"model"`
-	Input        string `json:"input"`
-	Voice        string `json:"voice,omitempty"`
-	VoiceID      string `json:"voice_id,omitempty"`
-	VoiceGender  string `json:"voice_gender,omitempty"`
-	Language     string `json:"language,omitempty"`
+	Model        string  `json:"model"`
+	Input        string  `json:"input"`
+	Voice        string  `json:"voice,omitempty"`
+	VoiceID      string  `json:"voice_id,omitempty"`
+	VoiceGender  string  `json:"voice_gender,omitempty"`
+	Language     string  `json:"language,omitempty"`
 	Speed        float64 `json:"speed,omitempty"`
-	OutputFormat string `json:"output_format,omitempty"`
+	OutputFormat string  `json:"output_format,omitempty"`
 }
 
 // SpeechResponse represents a text-to-speech response

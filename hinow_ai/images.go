@@ -13,18 +13,18 @@ type ImagesService struct {
 
 // ImageRequest represents an image generation request
 type ImageRequest struct {
-	Model             string   `json:"model"`
-	Prompt            string   `json:"prompt"`
-	N                 int      `json:"n,omitempty"`
-	Width             int      `json:"width,omitempty"`
-	Height            int      `json:"height,omitempty"`
-	AspectRatio       string   `json:"aspect_ratio,omitempty"`
-	OutputFormat      string   `json:"output_format,omitempty"`
-	Quality           string   `json:"quality,omitempty"`
-	Style             string   `json:"style,omitempty"`
-	NumInferenceSteps int      `json:"num_inference_steps,omitempty"`
-	GuidanceScale     float64  `json:"guidance_scale,omitempty"`
-	Seed              *int64   `json:"seed,omitempty"`
+	Model             string  `json:"model"`
+	Prompt            string  `json:"prompt"`
+	N                 int     `json:"n,omitempty"`
+	Width             int     `json:"width,omitempty"`
+	Height            int     `json:"height,omitempty"`
+	AspectRatio       string  `json:"aspect_ratio,omitempty"`
+	OutputFormat      string  `json:"output_format,omitempty"`
+	Quality           string  `json:"quality,omitempty"`
+	Style             string  `json:"style,omitempty"`
+	NumInferenceSteps int     `json:"num_inference_steps,omitempty"`
+	GuidanceScale     float64 `json:"guidance_scale,omitempty"`
+	Seed              *int64  `json:"seed,omitempty"`
 }
 
 // ImageEditRequest represents an image edit request
