@@ -2,41 +2,50 @@ package hinow_ai
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
-	"net/url"
 )
 
-// ModelsService handles model operations
+// ModelsService is the model catalogue.
 type ModelsService struct {
 	client *Client
 }
 
-// ModelCost represents the cost configuration for a model
+// ModelCost is what a model charges.
 type ModelCost struct {
-	ValueType string `json:"value_type"`
-	Total     string `json:"total,omitempty"`
-	Input     string `json:"input,omitempty"`
-	Output    string `json:"output,omitempty"`
+	// Type is the unit, e.g. "mtoken" for a price per million tokens.
+	Type   string  `json:"type,omitempty"`
+	Total  float64 `json:"total,omitempty"`
+	Input  float64 `json:"input,omitempty"`
+	Output float64 `json:"output,omitempty"`
 }
 
-// Model represents a model
+// Model is one entry in the catalogue.
 type Model struct {
-	ID              string    `json:"id"`
-	Name            string    `json:"name"`
-	Categories      []string  `json:"categories"`
-	PopularityScore int       `json:"popularity_score"`
-	Cost            *ModelCost `json:"cost,omitempty"`
-	ContextWindow   int       `json:"context_window,omitempty"`
-	MaxOutputTokens int       `json:"max_output_tokens,omitempty"`
+	// ID carries a namespace, e.g. "hinow/himax".
+	ID     string `json:"id"`
+	Object string `json:"object,omitempty"`
+	Name   string `json:"name,omitempty"`
+	// Category says what the model does: text_to_text, text_to_image, and so on.
+	Category []string `json:"category,omitempty"`
+	Created  int64    `json:"created,omitempty"`
+	OwnedBy  string   `json:"owned_by,omitempty"`
+	// Endpoint is where this model is called.
+	Endpoint string     `json:"endpoint,omitempty"`
+	Cost     *ModelCost `json:"cost,omitempty"`
+	// Parameters describes the options this model accepts, when the API sends
+	// them. Only the single-model endpoint fills it.
+	Parameters json.RawMessage `json:"parameters,omitempty"`
+	Inputs     json.RawMessage `json:"inputs,omitempty"`
 }
 
-// ModelsResponse represents a list of models
+// ModelsResponse is the catalogue.
 type ModelsResponse struct {
 	Object string  `json:"object"`
 	Data   []Model `json:"data"`
 }
 
-// Voice represents a voice for TTS
+// Voice is a voice available for text to speech.
 type Voice struct {
 	ID       string `json:"id"`
 	Name     string `json:"name"`
@@ -44,132 +53,71 @@ type Voice struct {
 	Gender   string `json:"gender,omitempty"`
 }
 
-// ListOptions represents options for listing models
+// ListOptions narrows the catalogue.
 type ListOptions struct {
+	// Category filters by what a model does, e.g. "text_to_image".
 	Category string
 }
 
-// List lists available models
+// List returns every model available to your key.
 func (s *ModelsService) List(ctx context.Context, opts *ListOptions) (*ModelsResponse, error) {
 	path := "/v1/models"
-
 	if opts != nil && opts.Category != "" {
-		path += "?category=" + url.QueryEscape(opts.Category)
+		path += query(map[string]string{"category": opts.Category})
 	}
 
-	var rawResp struct {
-		Object string `json:"object"`
-		Data   []struct {
-			InputName       string    `json:"inputName"`
-			Name            string    `json:"name"`
-			Categorys       []string  `json:"categorys"`
-			PopularityScore int       `json:"popularityScore"`
-			Cost            *ModelCost `json:"cost,omitempty"`
-			ContextWindow   int       `json:"context_window,omitempty"`
-			MaxOutputTokens int       `json:"max_output_tokens,omitempty"`
-		} `json:"data"`
-		Models []struct {
-			InputName       string    `json:"inputName"`
-			Name            string    `json:"name"`
-			Categorys       []string  `json:"categorys"`
-			PopularityScore int       `json:"popularityScore"`
-			Cost            *ModelCost `json:"cost,omitempty"`
-			ContextWindow   int       `json:"context_window,omitempty"`
-			MaxOutputTokens int       `json:"max_output_tokens,omitempty"`
-		} `json:"models"`
-	}
-
-	if err := s.client.request(ctx, http.MethodGet, path, nil, &rawResp); err != nil {
+	var result ModelsResponse
+	if err := s.client.request(ctx, http.MethodGet, path, nil, &result); err != nil {
 		return nil, err
 	}
 
-	// Use data or models field
-	source := rawResp.Data
-	if len(source) == 0 {
-		source = rawResp.Models
-	}
-
-	resp := &ModelsResponse{
-		Object: "list",
-		Data:   make([]Model, len(source)),
-	}
-
-	for i, m := range source {
-		resp.Data[i] = Model{
-			ID:              m.InputName,
-			Name:            m.Name,
-			Categories:      m.Categorys,
-			PopularityScore: m.PopularityScore,
-			Cost:            m.Cost,
-			ContextWindow:   m.ContextWindow,
-			MaxOutputTokens: m.MaxOutputTokens,
-		}
-	}
-
-	return resp, nil
+	return &result, nil
 }
 
-// Retrieve gets details for a specific model
+// Retrieve reads one model, with its price and the options it accepts.
 func (s *ModelsService) Retrieve(ctx context.Context, modelID string) (*Model, error) {
-	path := "/v1/models/" + url.PathEscape(modelID)
+	// encodePath keeps the slash: escaping it makes the API answer 404.
+	path := "/v1/models/" + encodePath(modelID)
 
-	var rawResp struct {
-		InputName       string    `json:"inputName"`
-		Name            string    `json:"name"`
-		Categorys       []string  `json:"categorys"`
-		PopularityScore int       `json:"popularityScore"`
-		Cost            *ModelCost `json:"cost,omitempty"`
-		ContextWindow   int       `json:"context_window,omitempty"`
-		MaxOutputTokens int       `json:"max_output_tokens,omitempty"`
-	}
-
-	if err := s.client.request(ctx, http.MethodGet, path, nil, &rawResp); err != nil {
+	var result Model
+	if err := s.client.request(ctx, http.MethodGet, path, nil, &result); err != nil {
 		return nil, err
 	}
 
-	return &Model{
-		ID:              rawResp.InputName,
-		Name:            rawResp.Name,
-		Categories:      rawResp.Categorys,
-		PopularityScore: rawResp.PopularityScore,
-		Cost:            rawResp.Cost,
-		ContextWindow:   rawResp.ContextWindow,
-		MaxOutputTokens: rawResp.MaxOutputTokens,
-	}, nil
+	return &result, nil
 }
 
-// Voices gets available voices for a TTS model
+// Voices lists the voices a text-to-speech model can use.
 func (s *ModelsService) Voices(ctx context.Context, modelID string) ([]Voice, error) {
-	path := "/v1/models/" + url.PathEscape(modelID) + "/voices"
+	path := "/v1/models/" + encodePath(modelID) + "/voices"
 
-	var rawResp struct {
+	var envelope struct {
 		Voices []Voice `json:"voices"`
 		Data   []Voice `json:"data"`
 	}
 
-	if err := s.client.request(ctx, http.MethodGet, path, nil, &rawResp); err != nil {
+	if err := s.client.request(ctx, http.MethodGet, path, nil, &envelope); err != nil {
 		return nil, err
 	}
 
-	voices := rawResp.Voices
-	if len(voices) == 0 {
-		voices = rawResp.Data
+	if len(envelope.Voices) > 0 {
+		return envelope.Voices, nil
 	}
 
-	return voices, nil
+	return envelope.Data, nil
 }
 
-// Languages gets supported languages for a model
+// Languages lists the languages a model supports.
 func (s *ModelsService) Languages(ctx context.Context, modelID string) ([]string, error) {
-	path := "/v1/models/" + url.PathEscape(modelID) + "/languages"
+	path := "/v1/models/" + encodePath(modelID) + "/languages"
 
-	var rawResp struct {
+	var envelope struct {
 		Languages []string `json:"languages"`
 	}
 
-	if err := s.client.request(ctx, http.MethodGet, path, nil, &rawResp); err != nil {
+	if err := s.client.request(ctx, http.MethodGet, path, nil, &envelope); err != nil {
 		return nil, err
 	}
 
-	return rawResp.Languages, nil
+	return envelope.Languages, nil
 }
