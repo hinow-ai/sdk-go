@@ -12,13 +12,16 @@ already know.
 ## Installation
 
 ```bash
-go get github.com/hinow-ai/sdk-go
+go get github.com/hinow-ai/sdk-go/v2
 ```
 
-The import path ends in `hinow_ai`:
+The `/v2` is part of the module path, not a typo: Go requires it from major
+version 2 onwards, and `go get` refuses the tag without it.
+
+The import path carries the major version and the package name:
 
 ```go
-import hinow "github.com/hinow-ai/sdk-go/hinow_ai"
+import hinow "github.com/hinow-ai/sdk-go/v2/hinow_ai"
 ```
 
 Keep the key in the environment and the client finds it on its own:
@@ -37,7 +40,7 @@ import (
 	"fmt"
 	"log"
 
-	hinow "github.com/hinow-ai/sdk-go/hinow_ai"
+	hinow "github.com/hinow-ai/sdk-go/v2/hinow_ai"
 )
 
 func main() {
